@@ -11,9 +11,11 @@ jobs:
       - run: docker compose up --build -d
       - name: Verify keyless home and seeded CRM
         run: |
-          curl --retry 20 --retry-delay 2 --retry-connrefused -fsS http://localhost:3001/ | grep -q "Field Intelligence"
+          curl --retry 30 --retry-delay 2 --retry-all-errors -fsS http://localhost:3001/ -o /tmp/field-home.html
+          grep -q "Field Intelligence" /tmp/field-home.html
           curl -fsS http://localhost:3001/api/workspace | jq -e '.settings.mode == "demo" and (.accounts | length) == 10 and (.opportunities | length) == 12'
       - if: failure()
         run: docker compose logs
       - if: always()
         run: docker compose down -v
+
