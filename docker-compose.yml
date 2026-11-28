@@ -1,0 +1,9 @@
+services:
+  app:
+    build: .
+    ports:
+      - "3001:3000"
+    volumes:
+      - field-data:/data
+volumes:
+  field-data:

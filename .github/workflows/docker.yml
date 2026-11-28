@@ -1,0 +1,19 @@
+name: Docker startup
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose up --build -d
+      - name: Verify keyless home and seeded CRM
+        run: |
+          curl --retry 20 --retry-delay 2 --retry-connrefused -fsS http://localhost:3001/ | grep -q "Field Intelligence"
+          curl -fsS http://localhost:3001/api/workspace | jq -e '.settings.mode == "demo" and (.accounts | length) == 10 and (.opportunities | length) == 12'
+      - if: failure()
+        run: docker compose logs
+      - if: always()
+        run: docker compose down -v
